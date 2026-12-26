@@ -1,0 +1,282 @@
+{
+  "charades": {
+    "cnm": {
+      "source": "grid",
+      "scorer": "shared",
+      "base_M": 5.37,
+      "extra_M": 4.58,
+      "lambda": 4.0,
+      "deletion_power": 3,
+      "boundary_alpha": 0.0
+    },
+    "cpl": {
+      "source": "internal",
+      "scorer": "native",
+      "base_M": 5.38,
+      "extra_M": 0.0,
+      "lambda": 2.0,
+      "deletion_power": 3,
+      "boundary_alpha": 0.5
+    },
+    "ccr": {
+      "source": "internal",
+      "scorer": "native",
+      "base_M": 11.47,
+      "extra_M": 0.0,
+      "lambda": 4.0,
+      "deletion_power": 3,
+      "boundary_alpha": 0.75
+    },
+    "qmn": {
+      "source": "internal",
+      "scorer": "native",
+      "base_M": 14.88,
+      "extra_M": 0.0,
+      "lambda": 2.0,
+      "deletion_power": 3,
+      "boundary_alpha": 0.75
+    },
+    "pps": {
+      "source": "internal",
+      "scorer": "native",
+      "base_M": 15.02,
+      "extra_M": 0.0,
+      "lambda": 2.0,
+      "deletion_power": 3,
+      "boundary_alpha": 1.0
+    },
+    "pcnet": {
+      "source": "internal",
+      "scorer": "native",
+      "base_M": 5.71,
+      "extra_M": 0.0,
+      "lambda": 6.0,
+      "deletion_power": 3,
+      "boundary_alpha": 0.75
+    }
+  },
+  "activitynet": {
+    "cnm": {
+      "source": "grid",
+      "scorer": "shared",
+      "base_M": 7.01,
+      "extra_M": 6.22,
+      "lambda": 0.5,
+      "deletion_power": 2,
+      "boundary_alpha": 0.0
+    },
+    "cpl": {
+      "source": "internal",
+      "scorer": "native",
+      "base_M": 7.01,
+      "extra_M": 0.0,
+      "lambda": 2.0,
+      "deletion_power": 2,
+      "boundary_alpha": 1.0
+    },
+    "ccr": {
+      "source": "internal",
+      "scorer": "native",
+      "base_M": 271.33,
+      "extra_M": 0.0,
+      "lambda": 4.0,
+      "deletion_power": 2,
+      "boundary_alpha": 1.0
+    },
+    "qmn": {
+      "source": "internal",
+      "scorer": "native",
+      "base_M": 274.75,
+      "extra_M": 0.0,
+      "lambda": 0.5,
+      "deletion_power": 2,
+      "boundary_alpha": 0.25
+    },
+    "pps": {
+      "source": "internal",
+      "scorer": "native",
+      "base_M": 16.64,
+      "extra_M": 0.0,
+      "lambda": 0.5,
+      "deletion_power": 2,
+      "boundary_alpha": 0.25
+    },
+    "pcnet": {
+      "source": "internal",
+      "scorer": "native",
+      "base_M": 7.35,
+      "extra_M": 0.0,
+      "lambda": 0.5,
+      "deletion_power": 2,
+      "boundary_alpha": 0.75
+    }
+  },
+  "tacos": {
+    "cnm": {
+      "source": "grid",
+      "scorer": "shared",
+      "base_M": 6.32,
+      "extra_M": 5.53,
+      "lambda": 0.04,
+      "deletion_power": 1,
+      "boundary_alpha": 0.05
+    },
+    "cpl": {
+      "source": "internal",
+      "scorer": "native",
+      "base_M": 6.33,
+      "extra_M": 0.0,
+      "lambda": 10.0,
+      "deletion_power": 2,
+      "boundary_alpha": 0.5
+    },
+    "ccr": {
+      "source": "internal",
+      "scorer": "native",
+      "base_M": 20.14,
+      "extra_M": 0.0,
+      "lambda": 1.0,
+      "deletion_power": 1,
+      "boundary_alpha": 0.5
+    },
+    "qmn": {
+      "source": "internal",
+      "scorer": "native",
+      "base_M": 24.08,
+      "extra_M": 0.0,
+      "lambda": 8.0,
+      "deletion_power": 3,
+      "boundary_alpha": 0.25
+    },
+    "pps": {
+      "source": "internal",
+      "scorer": "native",
+      "base_M": 15.97,
+      "extra_M": 0.0,
+      "lambda": 10.0,
+      "deletion_power": 3,
+      "boundary_alpha": 1.0
+    },
+    "pcnet": {
+      "source": "internal",
+      "scorer": "native",
+      "base_M": 6.66,
+      "extra_M": 0.0,
+      "lambda": 10.0,
+      "deletion_power": 2,
+      "boundary_alpha": 1.0
+    }
+  },
+  "ego4d": {
+    "cnm": {
+      "source": "grid",
+      "scorer": "shared",
+      "base_M": 6.08,
+      "extra_M": 5.29,
+      "lambda": 2.0,
+      "deletion_power": 3,
+      "boundary_alpha": 0.0
+    },
+    "cpl": {
+      "source": "internal",
+      "scorer": "native",
+      "base_M": 6.09,
+      "extra_M": 0.0,
+      "lambda": 10.0,
+      "deletion_power": 3,
+      "boundary_alpha": 1.0
+    },
+    "ccr": {
+      "source": "internal",
+      "scorer": "native",
+      "base_M": 35.9,
+      "extra_M": 0.0,
+      "lambda": 8.0,
+      "deletion_power": 3,
+      "boundary_alpha": 0.0
+    },
+    "qmn": {
+      "source": "internal",
+      "scorer": "native",
+      "base_M": 39.84,
+      "extra_M": 0.0,
+      "lambda": 10.0,
+      "deletion_power": 3,
+      "boundary_alpha": 0.0
+    },
+    "pps": {
+      "source": "internal",
+      "scorer": "native",
+      "base_M": 15.73,
+      "extra_M": 0.0,
+      "lambda": 8.0,
+      "deletion_power": 3,
+      "boundary_alpha": 0.75
+    },
+    "pcnet": {
+      "source": "internal",
+      "scorer": "native",
+      "base_M": 6.42,
+      "extra_M": 0.0,
+      "lambda": 6.0,
+      "deletion_power": 3,
+      "boundary_alpha": 0.25
+    }
+  },
+  "qvhighlights": {
+    "cnm": {
+      "source": "grid",
+      "scorer": "native",
+      "base_M": 7.17,
+      "extra_M": 0.0,
+      "deletion_power": 5,
+      "hd_deletion_power": 1,
+      "saliency_temperature": 0.25
+    },
+    "cpl": {
+      "source": "internal",
+      "scorer": "native",
+      "base_M": 7.18,
+      "extra_M": 0.0,
+      "deletion_power": 5,
+      "hd_deletion_power": 1,
+      "saliency_temperature": 0.25
+    },
+    "qmn": {
+      "source": "internal",
+      "scorer": "native",
+      "base_M": 177.87,
+      "extra_M": 0.0,
+      "deletion_power": 5,
+      "hd_deletion_power": 1,
+      "saliency_temperature": 0.25
+    },
+    "ccr": {
+      "source": "internal",
+      "scorer": "native",
+      "base_M": 174.45,
+      "extra_M": 0.0,
+      "deletion_power": 5,
+      "hd_deletion_power": 1,
+      "saliency_temperature": 0.25
+    },
+    "pps": {
+      "source": "internal",
+      "scorer": "native",
+      "base_M": 16.82,
+      "extra_M": 0.0,
+      "deletion_power": 5,
+      "hd_deletion_power": 1,
+      "saliency_temperature": 0.25
+    },
+    "pcnet": {
+      "source": "internal",
+      "scorer": "native",
+      "base_M": 7.51,
+      "extra_M": 0.0,
+      "deletion_power": 5,
+      "hd_deletion_power": 1,
+      "saliency_temperature": 0.25
+    }
+  }
+}

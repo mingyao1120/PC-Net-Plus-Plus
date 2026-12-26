@@ -1,0 +1,6 @@
+torch>=1.13,<2.1
+numpy
+h5py
+scipy
+nltk
+tqdm
