@@ -1,10 +1,3 @@
-# Copyright (c) 2017-present, Facebook, Inc.
-# All rights reserved.
-#
-# This source code is licensed under the license found in the LICENSE file in
-# the root directory of this source tree. An additional grant of patent rights
-# can be found in the PATENTS file in the same directory.
-
 import math
 import torch
 import torch.optim
@@ -21,12 +14,10 @@ class AdamOptimizer(FairseqOptimizer):
 
     @staticmethod
     def add_args(parser):
-        # fmt: off
         parser.add_argument('--adam-betas', default='(0.9, 0.999)', metavar='B',
                             help='betas for Adam optimizers')
         parser.add_argument('--adam-eps', type=float, default=1e-8, metavar='D',
                             help='epsilon for Adam optimizers')
-        # fmt: on
 
     @property
     def optimizer_config(self):

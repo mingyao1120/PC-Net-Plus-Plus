@@ -1,10 +1,3 @@
-# Copyright (c) 2017-present, Facebook, Inc.
-# All rights reserved.
-#
-# This source code is licensed under the license found in the LICENSE file in
-# the root directory of this source tree. An additional grant of patent rights
-# can be found in the PATENTS file in the same directory.
-
 from .fairseq_lr_scheduler import FairseqLRScheduler
 
 
@@ -27,12 +20,10 @@ class InverseSquareRootSchedule(FairseqLRScheduler):
 
     @staticmethod
     def add_args(parser):
-        # fmt: off
         parser.add_argument('--warmup-updates', default=4000, type=int, metavar='N',
                             help='warmup the learning rate linearly for the first N updates')
         parser.add_argument('--warmup-init-lr', default=-1, type=float, metavar='LR',
                             help='initial learning rate during warmup phase; default is args.lr')
-        # fmt: on
 
     def step(self, epoch, val_loss=None):
         super().step(epoch, val_loss)

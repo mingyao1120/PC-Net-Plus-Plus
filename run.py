@@ -1,19 +1,4 @@
 #!/usr/bin/env python3
-"""Train PC-Net++ from scratch and report its performance.
-
-Train the model and evaluate its selected checkpoint. See README.md for
-the selection and evaluation protocol of each dataset.
-
-    python run.py --dataset charades          # TT / NC / NW
-    python run.py --dataset activitynet       # TT / NC / NW
-    python run.py --dataset tacos
-    python run.py --dataset ego4d
-    python run.py --dataset qvhighlights
-
-The required dataset features are listed in README.md. Results are written to
-``outputs/<dataset>/``.
-"""
-
 import argparse
 import json
 import os
@@ -61,7 +46,23 @@ def train(dataset, output, gpu, limit_train_batches=None,
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description=(
+            "Train PC-Net++ from scratch and report its performance.\n"
+            "\n"
+            "Train the model and evaluate its selected checkpoint. See README.md for\n"
+            "the selection and evaluation protocol of each dataset.\n"
+            "\n"
+            "    python run.py --dataset charades          # TT / NC / NW\n"
+            "    python run.py --dataset activitynet       # TT / NC / NW\n"
+            "    python run.py --dataset tacos\n"
+            "    python run.py --dataset ego4d\n"
+            "    python run.py --dataset qvhighlights\n"
+            "\n"
+            "The required dataset features are listed in README.md. Results are written to\n"
+            "``outputs/<dataset>/``.\n"
+        )
+    )
     parser.add_argument('--dataset', choices=DATASETS, required=True)
     parser.add_argument('--gpu', default='0')
     parser.add_argument('--output-root', type=Path, default=None,

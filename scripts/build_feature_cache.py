@@ -1,6 +1,4 @@
 #!/usr/bin/env python3
-"""Build label-free video-level mmap caches for deterministic frame pooling."""
-
 from __future__ import annotations
 
 import argparse
@@ -122,7 +120,8 @@ def build(config_path, output, index_path, force=False):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description="Build label-free video-level mmap caches for deterministic frame pooling.")
     parser.add_argument("--config", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--index", required=True, type=Path)

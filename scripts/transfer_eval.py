@@ -1,4 +1,3 @@
-"""Run one frozen external retriever on single-moment or QVHighlights data (Table 9)."""
 import argparse
 import importlib
 import json
@@ -29,7 +28,6 @@ def report_qv(args, rows):
     print(args.model, result)
 
 
-
 def load_shared(path, batch_power):
     from models import PCNet
     from models.loss import cal_nll_loss
@@ -53,7 +51,8 @@ def load_shared(path, batch_power):
 
 
 def parse_args(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description="Run one frozen external retriever on single-moment or QVHighlights data (Table 9).")
     parser.add_argument('--dataset', choices=SPLITS, required=True)
     parser.add_argument('--model', choices=['cnm','cpl','qmn','ccr','pps'], required=True)
     parser.add_argument('--split', required=True)

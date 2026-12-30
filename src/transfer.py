@@ -166,7 +166,6 @@ def _qv_outputs(cfg, windows, weights, inside, deleted, delete):
 
 
 def _groups(method, model, out, size):
-    """Map native proposals to (intervals, response, factual logits) groups."""
     if method == 'pps':
         for key in model.pos_mask_list:
             windows = torch.stack((out['prop_lefts'][key], out['prop_rights'][key]), -1)
@@ -178,7 +177,6 @@ def _groups(method, model, out, size):
 
 @torch.no_grad()
 def transfer(dataset, method, model, nll, batch, shared=None):
-    """Return ranked CPR windows and optional QVHighlights saliency."""
     cfg = SETTINGS[dataset][method]
     qv = dataset == 'qvhighlights'
     if model.training or (shared is not None) != (cfg['scorer'] == 'shared'):
@@ -206,7 +204,6 @@ def transfer(dataset, method, model, nll, batch, shared=None):
         raw = torch.cat([g[0] for g in groups], dim=1)
         calls = [matching_call(capture.calls, weight) for _, weight, _ in groups]
 
-    # Keep each native decoder call aligned with its own candidates.
     if qv:
         windows, changed = replace_repeats(raw.clamp(0, 1))
         gaussian = model.generate_gauss_mask if pps else model.generate_gauss_weight

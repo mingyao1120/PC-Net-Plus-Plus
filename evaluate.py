@@ -1,10 +1,4 @@
 #!/usr/bin/env python3
-"""Evaluate a trained PC-Net++ model with full CPR inference.
-
-Use the checkpoint selected during training. On TACoS run validation
-first to freeze the CPR settings, then evaluate both paths on test.
-"""
-
 import argparse
 import copy
 import json
@@ -153,7 +147,14 @@ def run_eval(dataset, split, checkpoint, output, gpu='0',
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description=(
+            "Evaluate a trained PC-Net++ model with full CPR inference.\n"
+            "\n"
+            "Use the checkpoint selected during training. On TACoS run validation\n"
+            "first to freeze the CPR settings, then evaluate both paths on test.\n"
+        )
+    )
     parser.add_argument('--dataset', choices=DATASETS, required=True)
     parser.add_argument('--split', default=None,
                         help='charades/activitynet: tt|nc|nw, tacos: val then test. Other '
