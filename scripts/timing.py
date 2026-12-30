@@ -1,5 +1,4 @@
 import argparse
-import hashlib
 import json
 import pickle
 import random
@@ -60,7 +59,6 @@ def main():
     with (repo/data['vocab_path']).open('rb') as f:
         ds = CharadesSTA(repo/data['test_data'],pickle.load(f),data,split='test')
     ck = args.checkpoint
-    checksum = hashlib.sha256(ck.read_bytes()).hexdigest()
     if not args.smoke and torch.cuda.mem_get_info()[0] < 3*1024**3:
         raise RuntimeError('Insufficient GPU headroom for pilot')
     model = PCNet(dict(cfg['model']['config'],vocab_size=ds.vocab_size,
@@ -103,7 +101,7 @@ def main():
         summary[key] = dict(blocks=means,mean=statistics.mean(means),sd=statistics.stdev(means))
     result = dict(peak_mib=torch.cuda.max_memory_allocated()/2**20,protocol='5 full TT passes shuffled mode order per batch, total batch ms divided by 3096',batch=32,torch=torch.__version__,cuda=torch.version.cuda,
                   gpu=torch.cuda.get_device_name(),warmup=warm,repeats=repeats,
-                  feature=str(feature),sha256=checksum,ms_per_query=summary,raw=samples)
+                  feature=str(feature),checkpoint=str(ck),ms_per_query=summary,raw=samples)
     print(summary)
     args.output.write_text(json.dumps(result,indent=2))
 

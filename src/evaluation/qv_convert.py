@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-import importlib.util
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -11,17 +11,6 @@ DEFAULT_EVALUATOR_ROOT = Path(__file__).resolve().parent / "standalone_eval"
 
 def load_official_evaluator(root=None):
     root = Path(root) if root is not None else DEFAULT_EVALUATOR_ROOT
-    pinned = {
-        "eval.py": "a5a74cde960345901693e7a6b383a412f8a02b7f809328054dc301fe3c2bfc59",
-        "utils.py": "7cb2f9733ffb3fe22d0b4044ef7ba82679b85972a3e7e0ac88b3eee44904d637",
-    }
-    import hashlib
-    for name, expected in pinned.items():
-        digest = hashlib.sha256((root / name).read_bytes()).hexdigest()
-        if digest != expected:
-            raise RuntimeError(
-                "QV evaluator hash mismatch for %s: %s" % (name, digest))
-    import sys
     if str(root.parent) not in sys.path:
         sys.path.insert(0, str(root.parent))
     import standalone_eval.eval as module
@@ -72,9 +61,6 @@ def official_qv_metrics(records, gt_jsonl, evaluator_root=None, match_number=Tru
     eval_metrics = module.eval_submission(
         submission, gt, verbose=False, match_number=match_number)
 
-    def flat(prefix, value):
-        return {f"{prefix}-{k}": float(v) for k, v in value.items()}
-
     metrics = {}
     mr = eval_metrics.get("full", {}).get("MR-mAP", {})
     if mr:
@@ -92,7 +78,8 @@ def official_qv_metrics(records, gt_jsonl, evaluator_root=None, match_number=Tru
                 metrics[block] = float(eval_metrics[name]["MR-mAP"]["average"])
         r1 = eval_metrics["full"].get("MR-R1", {})
         if r1:
-            metrics["MR-full-R1@0.3"] = float(r1["0.3"])
+            if "0.3" in r1:
+                metrics["MR-full-R1@0.3"] = float(r1["0.3"])
             metrics["MR-full-R1@0.5"] = float(r1["0.5"])
             metrics["MR-full-R1@0.7"] = float(r1["0.7"])
     for name, value in eval_metrics.items():

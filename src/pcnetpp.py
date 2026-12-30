@@ -205,8 +205,8 @@ def _windows(output, score, candidate, runner=None, inside=None, deleted=None):
         ranked[:, 0] = proposed
         ranked[:, 0, 1] = torch.maximum(
             ranked[:, 0, 1], ranked[:, 0, 0]+1e-5).clamp(max=1)
-        diagnostics = {'accepted': torch.ones(
-            bsz, dtype=torch.bool, device=raw.device)}
+        # Count support from compatible proposals other than the anchor.
+        diagnostics = {'accepted': valid[:, 1:].any(dim=1)}
         return ranked, diagnostics
     raise ValueError('unknown CPR family: %r' % candidate['family'])
 

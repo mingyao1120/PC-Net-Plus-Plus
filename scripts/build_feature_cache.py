@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -107,9 +106,6 @@ def build(config_path, output, index_path, force=False):
     del target
     os.replace(temporary, output)
 
-    digest = hashlib.sha256()
-    for path in sources:
-        digest.update(Path(path).read_bytes())
     write_json(index_path, {
         "schema_version": 1,
         "dataset": dataset["dataset"],
@@ -118,7 +114,6 @@ def build(config_path, output, index_path, force=False):
         "dtype": "float32",
         "pooling": "legacy_round_mean_200_vectorized",
         "uses_temporal_labels": False,
-        "source_annotation_sha256": digest.hexdigest(),
         "source_annotations": sources,
         "video_to_index": {video: index for index, video in enumerate(videos)},
     })

@@ -73,7 +73,7 @@ def build_config(dataset, output, test_data=None, training=False):
         config['protocol']['selection_split'] = 'test'
     if dataset == 'tacos':
         if not training:
-            raise ValueError('Use the validation lock for TACoS')
+            raise ValueError('Use the TACoS validation and test protocol')
         config['dataset']['test_data'] = None
         config['cpr'].update({'lambda': 0, 'deletion_power': 1, 'boundary_alpha': 0})
     if dataset == 'qvhighlights' and training:

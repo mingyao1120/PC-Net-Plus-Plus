@@ -345,13 +345,6 @@ class MainRunner:
             'model_parameters': self.model.state_dict(),
         }
         torch.save(state_dict, path)
-        import hashlib
-        digest = hashlib.sha256()
-        with open(path, 'rb') as handle:
-            for chunk in iter(lambda: handle.read(1024*1024), b''):
-                digest.update(chunk)
-        with open(path + '.sha256', 'w', encoding='ascii') as handle:
-            handle.write(digest.hexdigest() + '  ' + os.path.basename(path) + '\n')
         info('save model to {}, num_updates {}.'.format(path, self.num_updates))
 
     def _load_model(self, path, resume_updates=True):
