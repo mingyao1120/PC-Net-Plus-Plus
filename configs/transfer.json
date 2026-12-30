@@ -153,9 +153,9 @@
       "scorer": "native",
       "base_M": 15.97,
       "extra_M": 0.0,
-      "lambda": 10.0,
-      "deletion_power": 3,
-      "boundary_alpha": 1.0
+      "lambda": 7.0,
+      "deletion_power": 48,
+      "boundary_alpha": 0.15
     },
     "pcnet": {
       "source": "internal",
