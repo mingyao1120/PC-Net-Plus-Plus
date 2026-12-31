@@ -3,7 +3,6 @@ import json
 import logging
 import os
 
-import numpy as np
 import torch
 
 from models.loss import ivc_loss, rec_loss
@@ -19,8 +18,6 @@ class MainRunner:
     def __init__(self, args):
         self.args = args
         self._build_dataset()
-        self._build_token_frequency()
-        self._build_token_frequency()
 
         self.args['model']['config']['vocab_size'] = self.train_set.vocab_size
         self.args['model']['config']['max_epoch'] = self.args['train']['max_num_epochs']
@@ -29,22 +26,10 @@ class MainRunner:
         if 'train' in args:
             self._build_optimizer()
             self.num_updates = 0
-        import shutil,zipfile
         self.model_saved_path = self.args['train']['model_saved_path']
-        os.makedirs(self.model_saved_path, mode=0o755, exist_ok=True)
-        shutil.copy('models/pcnet.py', self.model_saved_path)
-        shutil.copy('runners/main_runner.py', self.model_saved_path)
-
-        path = 'models'
-        zipName = os.path.join(self.model_saved_path , 'models.zip')
-        
-        f = zipfile.ZipFile( zipName, 'w', zipfile.ZIP_DEFLATED )
-        for dirpath, dirnames, filenames in os.walk( path ):
-            for filename in filenames:
-                f.write(os.path.join(dirpath,filename))
-        f.close()
 
     def train(self):
+        os.makedirs(self.model_saved_path, mode=0o755, exist_ok=True)
         best_results = None
         selection_history = []
         best_epoch = None
@@ -84,8 +69,6 @@ class MainRunner:
             best_epoch = 0
         for epoch in range(1, self.args['train']['max_num_epochs']+1):
             info('Start Epoch {}'.format(epoch))
-            self.model_saved_path = self.args['train']['model_saved_path']
-            os.makedirs(self.model_saved_path, mode=0o755, exist_ok=True)
             self._train_one_epoch(epoch)
 
             selection_split = self.args.get('protocol', {}).get('selection_split', 'test')
@@ -117,7 +100,6 @@ class MainRunner:
                     self.model_saved_path, 'model-epoch-%d.pt' % epoch))
             if (early_patience > 0 and epoch >= early_min_epoch and
                     non_improving_epochs >= early_patience):
-                import json
                 status = {
                     'stopped_epoch': epoch,
                     'best_epoch': best_epoch,
@@ -142,20 +124,12 @@ class MainRunner:
         info('|'+msg+'|')
 
     def _write_selection_artifacts(self, best_results, history):
-        import json
         with open(os.path.join(self.model_saved_path, 'best_selection_metrics.json'),
                   'w', encoding='utf8') as handle:
             json.dump({key: meter.avg for key, meter in best_results.items()}, handle, indent=2)
         with open(os.path.join(self.model_saved_path, 'selection_history.json'),
                   'w', encoding='utf8') as handle:
             json.dump(history, handle, indent=2)
-
-    def _build_token_frequency(self):
-        counts = torch.zeros(self.train_set.vocab_size, dtype=torch.float32)
-        counter = self.train_set.vocab.get('counter', {})
-        for word, token_id in self.train_set.keep_vocab.items():
-            counts[int(token_id)] = float(counter.get(word, 0))
-        self.token_frequency = counts
 
     def _train_one_epoch(self, epoch, **kwargs):
         self.model.train()
@@ -222,7 +196,7 @@ class MainRunner:
         if loader is None:
             raise ValueError("requested evaluation split has no DataLoader")
         info("evaluation split=%s protocol=%s" %
-             (split, self.args.get('protocol', {}).get('mode', 'legacy_exact')))
+             (split, self.args.get('protocol', {}).get('mode', 'unified_paper')))
         output_dir = os.path.join(self.model_saved_path, 'cpr_eval', split)
         summary = evaluate_cpr(self, output_dir, loader=loader, split=split)
         values = dict(summary['best']['metrics'])
@@ -250,8 +224,6 @@ class MainRunner:
         cls = getattr(da, args['dataset'], None)
         with open(args['vocab_path'], 'rb') as fp:
             vocab = pickle.load(fp)
-        if self.args.get('protocol', {}).get('strict_train_vocab', False):
-            vocab = self._restrict_vocab_to_train(vocab, args['train_data'])
         self.train_set = cls(data_path=args['train_data'], vocab=vocab, args=args, is_training=True, split='train')
         self.test_set = None
         if args.get('test_data'):
@@ -347,9 +319,9 @@ class MainRunner:
         torch.save(state_dict, path)
         info('save model to {}, num_updates {}.'.format(path, self.num_updates))
 
-    def _load_model(self, path, resume_updates=True):
+    def _load_model(self, path):
         state_dict = torch.load(path, map_location=self.device)
-        self.num_updates = state_dict.get('num_updates', 0) if resume_updates else 0
+        self.num_updates = 0
         self.lr_scheduler.step_update(self.num_updates)
         self.model.load_state_dict(state_dict['model_parameters'])
         info('load model from {}, num_updates {}.'.format(

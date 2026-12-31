@@ -13,9 +13,7 @@
     "val_data": "data/qvhighlights/qvhl_val.json",
     "allow_val_equals_test": true,
     "vocab_path": "data/qvhighlights/glove.pkl",
-    "qid2saliency": "data/qvhighlights/qid2saliency.pkl",
-    "sampled_feature_cache": "data/qvhighlights/cache/qv_val_75.npy",
-    "sampled_feature_index": "data/qvhighlights/cache/qv_val_75.index.json"
+    "qid2saliency": "data/qvhighlights/qid2saliency.pkl"
   },
   "protocol": {
     "mode": "unified_paper",

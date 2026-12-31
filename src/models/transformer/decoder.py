@@ -3,7 +3,6 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from models.modules import MultiheadAttention
-import pdb
 
 def fill_with_neg_inf(t):
     return t.float().fill_(float('-inf')).type_as(t)

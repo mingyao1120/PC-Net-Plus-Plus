@@ -12,8 +12,7 @@ data/
 ├── tacos/                    annotations + vocab (included)
 ├── ego4d/slowfast/           annotations + vocab (included)
 ├── qvhighlights/             annotations, vocab, GT file (included)
-│   ├── clip_slowfast.hdf5        ← QVHighlights features (download)
-│   └── cache/qv_val_75.npy/.index.json   ← built by scripts/build_feature_cache.py
+│   └── clip_slowfast.hdf5        ← QVHighlights features (download)
 └── features/                 (download / build)
     ├── i3d_features.hdf5             ← Charades-CG I3D
     ├── sub_activitynet_v1-3.c3d.hdf5 ← ActivityNet-CG C3D
@@ -32,9 +31,13 @@ data/
 | `ego4d_features_sf.hdf5` | Ego4D-NLQ | SlowFast features following [SnAG](https://github.com/fmu2/snag_release) (2304-d, 200-frame protocol) |
 | `clip_slowfast.hdf5` | QVHighlights | CLIP + SlowFast features following [QD-DETR](https://github.com/wjun0830/QD-DETR) (2816-d; originally distributed with Moment-DETR) |
 
-Charades-CG and ActivityNet-CG read the raw HDF5 files directly. TACoS,
-Ego4D-NLQ, and QVHighlights additionally use a deterministic frame-pooling
-cache (uniform pooling to the protocol frame count), built once with:
+Use the video IDs in the annotations as HDF5 keys. Store each feature
+array as `[frames, channels]` at `<video_id>`, except for ActivityNet-CG,
+which uses `<video_id>/c3d_features`. For QVHighlights, concatenate CLIP
+and SlowFast features along the channel dimension (2816 channels in total).
+
+Charades-CG, ActivityNet-CG and QVHighlights read HDF5 features directly.
+For TACoS and Ego4D-NLQ, build the frame-pooling cache once for your dataset.
 
 ```bash
 python scripts/build_feature_cache.py --config configs/tacos.json \
@@ -43,13 +46,9 @@ python scripts/build_feature_cache.py --config configs/tacos.json \
 python scripts/build_feature_cache.py --config configs/ego4d.json \
     --output data/features/cache/ego4d_slowfast_200.npy \
     --index  data/features/cache/ego4d_slowfast_200.index.json
-python scripts/build_feature_cache.py --config configs/qvhighlights.json \
-    --output data/qvhighlights/cache/qv_val_75.npy \
-    --index  data/qvhighlights/cache/qv_val_75.index.json
 ```
 
-The builder pools every video appearing in the annotation files of the
-config's dataset; no temporal labels are used.
+The builder pools each video in the annotation files without using temporal labels.
 
 ## Splits
 
@@ -58,7 +57,7 @@ config's dataset; no temporal labels are used.
   [Compositional Temporal Grounding](https://github.com/YYJMJC/Compositional-Temporal-Grounding)
   release.
 - TACoS uses 9,790 training queries, 4,436 validation queries for checkpoint
-  and CPR selection, and 4,001 test queries for the paired results.
+  and CPR selection, and 4,001 test queries for evaluation.
 - Ego4D-NLQ: val split as the report split.
 - QVHighlights: val split (official evaluator; `qvhl_val_gt.jsonl` is the
   public GT file consumed by the evaluator only).

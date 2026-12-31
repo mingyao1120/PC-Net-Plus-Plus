@@ -1,6 +1,6 @@
 torch>=1.13,<2.1
-numpy
+numpy<2
 h5py
 scipy
-nltk
-tqdm
+nltk>=3.9
+scikit-learn

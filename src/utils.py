@@ -1,10 +1,17 @@
 import json
 import time
+from pathlib import Path
 
 
 def load_json(filename):
     with open(filename, encoding='utf8') as fr:
         return json.load(fr)
+
+
+def save_json(path, value):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(value, indent=2) + '\n', encoding='utf8')
 
 
 class AverageMeter(object):

@@ -2,6 +2,7 @@ import argparse
 import time
 import os
 
+from protocols import apply_protocol, validate_config
 from utils import load_json
 
 
@@ -10,14 +11,9 @@ def parse_args(argv=None):
                                      'evaluation entry.')
     parser.add_argument('--config-path', type=str, default=None, required=True,
                         help='config file path')
-    checkpoint_group = parser.add_mutually_exclusive_group()
-    checkpoint_group.add_argument('--resume', type=str, default=None,
-                                  help='resume a matching architecture and optimizer step')
-    checkpoint_group.add_argument('--init-from', type=str, default=None,
-                                  help='initialize (or load for --eval) a model from a checkpoint')
+    parser.add_argument('--init-from', type=str, default=None,
+                        help='load model weights for training or evaluation')
     parser.add_argument('--eval', action='store_true', help='only evaluate')
-    parser.add_argument('--skip-prediction-dump', action='store_true',
-                        help='write eval metrics but omit large per-query prediction dumps')
     parser.add_argument('--tag', default='base', type=str, help='experiment tag')
     parser.add_argument('--output-root', default=None, type=str,
                         help='override config checkpoint root for organized runs')
@@ -29,11 +25,8 @@ def parse_args(argv=None):
                         help='stop each training epoch after this many batches')
     parser.add_argument('--limit-eval-batches', default=None, type=int,
                         help='stop each eval split after this many batches')
-    parser.add_argument('--deterministic-eval-mask', action='store_true',
-                        help='use the deterministic content-first word mask during evaluation')
     parser.add_argument('--top1-selector-output', default=None, type=str,
                         help='run the CPR evaluation on the selection split and exit')
-    parser.add_argument('--log_dir', default=None, type=str, help='log file save path')
     parser.add_argument('--test-data', default=None, type=str)
     parser.add_argument('--val-data', default=None, type=str)
     parser.add_argument('--slot_num_iteration', default=None, type=int)
@@ -80,23 +73,19 @@ def main(kargs):
     torch.backends.cudnn.deterministic = True
     torch.backends.cudnn.benchmark = False
 
-    from protocols import apply_protocol
     protocol_name = (kargs.protocol or
-                     args.get('protocol', {}).get('mode', 'legacy_exact'))
+                     args.get('protocol', {}).get('mode', 'unified_paper'))
     args = apply_protocol(args, protocol_name)
     output_root = kargs.output_root or args['train']['model_saved_path']
     run_name = str(seed)+"_"+time.strftime("%Y-%m-%d_%H-%M-%S", time.localtime())
     if kargs.tag and kargs.tag != 'base':
         run_name += "_" + kargs.tag
     args['train']['model_saved_path'] = os.path.join(output_root, run_name)
-    args.setdefault('vote', False)
-    if kargs.skip_prediction_dump:
-        args.setdefault('evaluation', {})['dump_predictions'] = False
     model_config = args['model']['config']
     if kargs.slot_num_iteration is not None:
         model_config['num_iteration'] = kargs.slot_num_iteration
     else:
-        model_config.setdefault('num_iteration', 3)
+        model_config.setdefault('num_iteration', 4)
     if kargs.num_props is not None:
         model_config['num_props'] = kargs.num_props
     else:
@@ -142,13 +131,6 @@ def main(kargs):
         args['train']['optimizer']['lr'] = kargs.learning_rate
     if kargs.warmup_updates is not None:
         args['train']['optimizer']['warmup_updates'] = kargs.warmup_updates
-    args['train'].setdefault('early_stop_patience', 0)
-    args['train'].setdefault('early_stop_min_epoch', 15)
-    args['train'].setdefault('early_stop_min_delta', 0.0)
-    if (args['train']['early_stop_patience'] < 0 or
-            args['train']['early_stop_min_epoch'] < 1):
-        raise ValueError('invalid early-stop settings')
-    args['train'].setdefault('evaluate_before_train', False)
     if kargs.co_cl_loss is not None:
         args['loss']['co_cl_loss'] = kargs.co_cl_loss
     else:
@@ -184,8 +166,7 @@ def main(kargs):
     args['loss'].setdefault('masked_rec_weight', 0.0)
     args['seed'] = seed
 
-    from active_scope import validate_active_scope
-    validate_active_scope(args)
+    validate_config(args)
 
     logging.basicConfig(filename=None, level=logging.INFO, format='%(asctime)s - %(message)s')
     logging.info(str(args))
@@ -193,7 +174,7 @@ def main(kargs):
     runner = MainRunner(args)
 
     if kargs.init_from:
-        runner._load_model(kargs.init_from, resume_updates=False)
+        runner._load_model(kargs.init_from)
     if kargs.eval:
         if kargs.top1_selector_output:
             from pcnetpp import evaluate_cpr

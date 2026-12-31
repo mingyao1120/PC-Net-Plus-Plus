@@ -49,28 +49,29 @@ HD mAP / HIT@1, %)
 |---|---|
 | QVHighlights | 23.12 / 9.09 / 11.32 / 16.52 / 7.23 / 24.70 / 32.52 |
 
-## Getting started
+## Reproducing PC-Net++
 
 ### 1. Environment
 
-The reference environment uses Python 3.9, PyTorch 2.0.1, and CUDA 11.7.
+We use Python 3.9, PyTorch 2.0.1 and CUDA 11.7. Run the following
+commands from the repository root.
 
 ```bash
-pip install -r requirements.txt
-pip install fairseq==0.12.2 scikit-learn
-python -m nltk.downloader punkt punkt_tab averaged_perceptron_tagger averaged_perceptron_tagger_eng
+python -m pip install -r requirements.txt
+python -m nltk.downloader punkt_tab averaged_perceptron_tagger_eng
 ```
 
 ### 2. Data and features
 
 The repository includes annotations, splits and GloVe vocabularies.
-Follow [data/README.md](data/README.md) to download the video features
-and build the feature caches for TACoS, Ego4D-NLQ and QVHighlights.
+Prepare the video features for your dataset as described in
+[data/README.md](data/README.md). TACoS and Ego4D-NLQ also require a
+feature cache.
 
 ### 3. Train and evaluate
 
-Run the command for your dataset. Each run saves the selected checkpoint
-and evaluation results in `outputs/<dataset>/`.
+Run one of the following commands. Each run trains PC-Net++, selects a
+checkpoint and evaluates it on the splits listed above.
 
 ```bash
 python run.py --dataset charades
@@ -80,15 +81,58 @@ python run.py --dataset ego4d
 python run.py --dataset qvhighlights
 ```
 
-To evaluate the latest saved checkpoint, add `--eval-only`.
+Under `outputs/<dataset>/`, the selected weights are saved in
+`runner/<run>/model-best.pt` and `pcnetpp_results.json` contains the
+metrics for each split in percent. To evaluate the latest checkpoint again,
+add `--eval-only`.
 
 ```bash
 python run.py --dataset charades --eval-only
 ```
 
-### 4. Apply CPR to other retrievers
+Use `evaluate.py` to evaluate a single split with a specific checkpoint.
+For example, the following command evaluates the Novel-Composition split
+of Charades-CG.
 
-Use the source code and a trained checkpoint from the corresponding project.
+```bash
+python evaluate.py --dataset charades --split nc --checkpoint /path/to/model-best.pt
+```
+
+### 4. Evaluation protocol
+
+The [configuration files](configs/) specify the training and CPR settings.
+Training uses video–query pairs. Temporal annotations are used for model
+selection and evaluation.
+
+- **Charades-CG and ActivityNet-CG** use Test-Trivial for selection and
+  keep the selected checkpoint and settings fixed for both novel splits.
+- **TACoS** selects the checkpoint and CPR settings on validation before
+  evaluating on test. The training command runs both stages automatically.
+- **Ego4D-NLQ and QVHighlights** report validation results.
+
+When using `evaluate.py` on TACoS, run `--split val` before `--split test`
+with the same checkpoint and output directory. The
+[TACoS evaluation code](src/evaluation/tacos_protocol.py) saves the selected
+settings in `frozen.json` and reuses them on the test split.
+
+## Optional experiments
+
+<details>
+<summary>Measure inference time on Charades-CG</summary>
+
+Use the Charades-CG checkpoint and features on a CUDA device.
+
+```bash
+python scripts/timing.py --checkpoint /path/to/model-best.pt --output timing.json
+```
+
+</details>
+
+<details>
+<summary>Apply CPR to other retrievers</summary>
+
+Use the source code and trained checkpoint from the corresponding project.
+Install that project's dependencies before running the transfer script.
 
 | Retriever | Source | Candidate input |
 |---|---|---|
@@ -120,40 +164,25 @@ python scripts/transfer_eval.py --dataset qvhighlights --split val --model pps \
 Both tasks call `transfer()` with the retriever's original proposals or the CNM grid.
 Single-moment evaluation reports CPR mIoU and recall at four IoU thresholds.
 QVHighlights reports ranked windows and saliency using marginal deletion gains
-and highlight scores. For original retriever metrics, use the linked projects.
+and highlight scores.
 
-## Reproducibility
-
-The [configuration files](configs/) specify the training and CPR settings.
-Training uses video–query pairs. Temporal annotations are used for model
-selection and evaluation.
-
-- **Charades-CG and ActivityNet-CG** use Test-Trivial for selection and
-  keep the selected checkpoint and settings fixed for both novel splits.
-- **TACoS** selects the checkpoint and CPR settings on validation before
-  evaluating on test. The training command runs both stages automatically.
-- **Ego4D-NLQ and QVHighlights** report validation results.
-
-See [timing.py](scripts/timing.py) for the Charades-CG inference benchmark.
+</details>
 
 ## Repository layout
 
 ```text
-PC-Net++/
-├── run.py
-├── evaluate.py
-├── tacos.py
-├── configs/
-├── src/
-│   ├── models/pcnet.py
-│   ├── pcnetpp.py
-│   ├── qv_windows.py
-│   ├── runners/
-│   ├── datasets/
-│   └── evaluation/
-├── scripts/
-├── figures/Method.png
-└── data/
+PC-Net-Plus-Plus/
+├── configs/           Training and CPR settings
+├── data/              Annotations, splits and vocabularies
+├── figures/           Method overview
+├── licenses/          Third-party notices
+├── scripts/           Feature preparation and optional experiments
+├── src/               Models, training and evaluation
+├── .gitignore
+├── README.md
+├── requirements.txt
+├── run.py             Train and evaluate PC-Net++
+└── evaluate.py        Evaluate a selected checkpoint
 ```
 
 ## Citation
@@ -179,3 +208,6 @@ We thank the authors of [QMN](https://github.com/mingyao1120/QMN),
 [Moment-DETR](https://github.com/jayleicn/moment_detr) and
 [Compositional Temporal Grounding](https://github.com/YYJMJC/Compositional-Temporal-Grounding)
 for sharing their code, data and evaluation tools.
+
+See the [third-party notices](licenses/THIRD_PARTY_NOTICES.txt) for the
+sources and licenses of the evaluation and optimization code.
